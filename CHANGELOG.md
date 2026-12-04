@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.53] - 2026-12-04
+
+- UI: добавлена нативная ссылка `⭐ Star on GitHub` в нижнюю панель настроек (`settings.star_cta`, `en`/`zh`). (Refs: #394)
+
+## [0.6.52] - 2026-12-02
+
+- Fix: `saveStatsSync` больше не теряет статистику молча — сбой записи логируется через инжектированный logger, возвращается `false`, ошибка доступна через `getLastStatsSaveError()`, а временный `.tmp` удаляется при неудаче (Fixes: #390).
+
 All notable changes to `@goodandready/dsh-clinebot` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),

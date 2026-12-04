@@ -4,7 +4,7 @@
 
 <h3>Native ClineBot / ClinePass Provider Companion for DeepSeek Harness</h3>
 
-<p><b>0.6.51</b> adds a configurable provider retry budget: <code>retryMaxRetries</code> (0–10, default 3; 0 disables retries) replaces the hardcoded single retry, applies immediately through an atomic provider-route replace, and is editable in Settings → ClineBot → Advanced and the TUI. The DSH 0.2.3-alpha.2 support and updater fixes from 0.6.49 are retained.</p>
+<p><b>0.6.52</b> adds a configurable provider retry budget: <code>retryMaxRetries</code> (0–10, default 3; 0 disables retries) replaces the hardcoded single retry, applies immediately through an atomic provider-route replace, and is editable in Settings → ClineBot → Advanced and the TUI. The DSH 0.2.3-alpha.2 support and updater fixes from 0.6.49 are retained.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@goodandready/dsh-clinebot"><img src="https://img.shields.io/npm/v/@goodandready/dsh-clinebot.svg?style=for-the-badge&color=6366f1&labelColor=1e1b4b" alt="npm version"></a>
@@ -298,7 +298,7 @@ Consumer endpoints such as `/dsh-clinebot/register`, `/dsh-clinebot/unregister`,
 
 ## Visual verification
 
-ClineBot settings in DeepSeek Harness, dark theme, v0.6.51:
+ClineBot settings in DeepSeek Harness, dark theme, v0.6.52:
 
 ![dsh-clinebot visual verification](media/visual-verification.png)
 

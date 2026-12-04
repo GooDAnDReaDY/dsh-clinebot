@@ -303,6 +303,7 @@ const en = {
       'prices.public_hint': 'Sync uses the public models.dev catalog as an estimate; your overrides always win.',
       'prices.sync': 'Sync public prices', 'prices.syncing': 'Syncing…',
       'prices.synced': 'Public catalog synced: {count} models', 'prices.sync_failed': 'Price sync failed: {error}',
+      'settings.star_cta': '⭐ Star on GitHub',
     }
 
     function makeT(dict, fallback) {

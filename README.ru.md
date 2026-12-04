@@ -4,7 +4,7 @@
 
 <h3>Нативное подключение провайдера ClineBot / ClinePass для DeepSeek Harness</h3>
 
-<p><b>0.6.51</b> добавляет настраиваемый бюджет повторов провайдера: <code>retryMaxRetries</code> (0–10, по умолчанию 3; 0 отключает повторы) вместо жёсткого одного повтора; применяется сразу через атомарную замену provider-route и доступен в Settings → ClineBot → Advanced и TUI. Поддержка DSH 0.2.3-alpha.2 и фиксы updater из 0.6.49 сохранены.</p>
+<p><b>0.6.52</b> добавляет настраиваемый бюджет повторов провайдера: <code>retryMaxRetries</code> (0–10, по умолчанию 3; 0 отключает повторы) вместо жёсткого одного повтора; применяется сразу через атомарную замену provider-route и доступен в Settings → ClineBot → Advanced и TUI. Поддержка DSH 0.2.3-alpha.2 и фиксы updater из 0.6.49 сохранены.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@goodandready/dsh-clinebot"><img src="https://img.shields.io/npm/v/@goodandready/dsh-clinebot.svg?style=for-the-badge&color=6366f1&labelColor=1e1b4b" alt="npm version"></a>

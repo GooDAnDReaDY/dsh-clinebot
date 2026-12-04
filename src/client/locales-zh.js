@@ -304,4 +304,5 @@ const zh = {
       'prices.public_hint': '同步使用公开的 models.dev 目录作为估算；手动覆盖始终优先。',
       'prices.sync': '同步公开价格', 'prices.syncing': '正在同步…',
       'prices.synced': '公开目录已同步：{count} 个模型', 'prices.sync_failed': '价格同步失败：{error}',
+      'settings.star_cta': '⭐ GitHub 加星',
     }

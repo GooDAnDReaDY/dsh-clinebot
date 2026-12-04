@@ -450,6 +450,21 @@ function SettingsPage(props) {
       t,
     }),
 
+    React.createElement(
+      'div',
+      { className: 'cb-row', style: { justifyContent: 'flex-end', marginTop: '4px' } },
+      React.createElement(
+        'a',
+        {
+          href: 'https://github.com/GooDAnDReaDY/dsh-clinebot',
+          target: '_blank',
+          rel: 'noopener noreferrer',
+          className: 'cb-btn cb-btn-link',
+        },
+        t('settings.star_cta')
+      )
+    ),
+
     React.createElement(SaveBar, {
       pendingCount: staged.pendingCount,
       saving: staged.saving,

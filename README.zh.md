@@ -4,7 +4,7 @@
 
 <h3>适用于 DeepSeek Harness 的 ClineBot / ClinePass 原生模型提供商伴侣插件</h3>
 
-<p><b>0.6.51</b> 新增可配置的 provider 重试预算：<code>retryMaxRetries</code>（0–10，默认 3；0 禁用重试）取代硬编码的单次重试，通过原子替换 provider route 立即生效，可在 Settings → ClineBot → Advanced 与 TUI 中修改。保留 0.6.49 的 DSH 0.2.3-alpha.2 支持与更新修复。</p>
+<p><b>0.6.52</b> 新增可配置的 provider 重试预算：<code>retryMaxRetries</code>（0–10，默认 3；0 禁用重试）取代硬编码的单次重试，通过原子替换 provider route 立即生效，可在 Settings → ClineBot → Advanced 与 TUI 中修改。保留 0.6.49 的 DSH 0.2.3-alpha.2 支持与更新修复。</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@goodandready/dsh-clinebot"><img src="https://img.shields.io/npm/v/@goodandready/dsh-clinebot.svg?style=for-the-badge&color=6366f1&labelColor=1e1b4b" alt="npm version"></a>
