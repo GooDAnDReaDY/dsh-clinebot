@@ -4,7 +4,7 @@
 
 <h3>适用于 DeepSeek Harness 的 ClineBot / ClinePass 原生模型提供商伴侣插件</h3>
 
-<p><b>0.6.52</b> 新增可配置的 provider 重试预算：<code>retryMaxRetries</code>（0–10，默认 3；0 禁用重试）取代硬编码的单次重试，通过原子替换 provider route 立即生效，可在 Settings → ClineBot → Advanced 与 TUI 中修改。保留 0.6.49 的 DSH 0.2.3-alpha.2 支持与更新修复。</p>
+<p><b>0.6.54</b> 读取真实的 ClinePass 模型目录：套餐模型获得实际上下文窗口、输出上限、视觉与推理能力，不再回退到 200K/8192，因此回复不再被旧输出上限截断，模型切换也不会卡在 compaction。tool-result 中的图片现在会转发给模型，而不再被丢弃。可配置重试预算与 DSH 0.2.3-alpha.2 支持保持不变。</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@goodandready/dsh-clinebot"><img src="https://img.shields.io/npm/v/@goodandready/dsh-clinebot.svg?style=for-the-badge&color=6366f1&labelColor=1e1b4b" alt="npm version"></a>
@@ -53,7 +53,7 @@
 * ⚡ **SWR 配额与健康状态缓存**：状态查询毫秒级响应（<2ms），并在后台静默更新，不阻塞前端渲染。
 * 🔀 **智能配额故障转移 (Smart Failover)**：在流式请求遇到 HTTP 429 或配额耗尽时自动轮换多账号（具备 30 秒防风暴保护；当前失败请求不自动重试，后续对话请求无缝使用下一个账号）。
 * 🖥️ **插件配置页**：打开已安装的 ClineBot，进入配置。页面包含凭据名、模型、配额和账号，不单独占用侧边栏。
-* 🔄 **订阅模型动态同步**：从官方 `GET /api/v1/users/me/plan` 自动提取真实包含模型，一键原子级同步至 DSH 提供商配置。DSH 严格仅注册当前套餐模型，内置目录作为特性参考并在未同步时作为备用。
+* 🔄 **订阅模型动态同步**：从 `GET /api/v1/users/me/plan` 获取套餐模型，再与 `GET /api/v1/ai/cline/recommended-models`、`GET /api/v1/ai/cline/models` 交叉校验真实上下文、输出上限、视觉与推理能力。DSH 只注册当前套餐模型；API 不可用时内置目录作为 fallback，输出预算按窗口限制以保证 compaction 始终可容纳。
 * ⚠️ **额度耗尽实时预警**：当 5 小时滑动窗口达到 80%（警告黄色）和 95%（即将耗尽红色）时展示醒目预警横幅与重置倒计时。
 * 📈 **会话统计与指标看板**：实时监控进程启动后经由 ClineBot 提供商发出的真实 DSH 对话请求、Prompt/Completion Token 消耗、流式延迟及错误统计。
 * 📊 **实时用量仪表盘**：调用官方 `GET /users/me/plan/usage-limits` API，实时渲染 5 小时与每周额度进度条及重置倒计时。
@@ -107,7 +107,8 @@ graph LR
 
 ## ✨ 核心模块与功能
 
-* **`lib/models.js`**：管理动态订阅模型目录与内置精选模板（提供完整的 `Off` / `Low` / `Medium` / `High` / `Max` 思考强度映射、上游 200k 上下文容量标注、自定义模型支持）以及套餐模型动态解析器（`parsePlanIncludedModels`, `getAllModels`, `getDynamicModels`）。
+* **`lib/models.js` / `lib/model-capacity.js` / `lib/model-catalog.js`**：管理动态订阅模型目录与内置精选模板（提供完整的 `Off` / `Low` / `Medium` / `High` / `Max` 思考强度映射、上下文容量、自定义模型支持）以及套餐模型动态解析器（`parsePlanIncludedModels`, `getAllModels`, `getDynamicModels`）。capacity 模块保存 ClinePass 容量表并按窗口约束输出；catalog 模块按 id 最后一段合并 `clinePass` feed 与 `/ai/cline/models`。
+* **`lib/adapter-messages.js`**：tool-result 图片通过后续 user 消息转发（OpenAI 兼容网关不接受 `tool` 消息内的 image parts）；无法解析的附件保留可见 placeholder。
 * **价格与模型**：模型行中的 **Ping** 调用 `POST /models/probe` 并显示 TTFT；**应用可见模型** 通过 `POST /models/visible` 保存可见模型和套餐过滤。新模型缺少价格时可通过 `priceAutoSync` 开关自动从 models.dev 获取公开价格；关闭后仍可使用手动同步。
 * **按模型高级设置**：模型行编辑器现在可设置图像输入、temperature、top_p 与 stop 序列。值保存在 `modelContextOverrides` / `customModels` 中，套餐同步不会覆盖；仅当 DSH 未提供对应值时作为请求默认值，留空即清除。
 * **`lib/cline-client.js`**：
@@ -119,6 +120,12 @@ graph LR
 * **`lib/client.js`**：插件行配置页（`plugins.row.config`），含预警横幅、会话指标、一键模型同步，以及后备插件卡片（`settings.plugin.item`）。没有 `settings.section` 侧边栏项。
 
 ---
+
+## 环境要求
+
+- **DSH** `>=0.2.1-rc.2 <0.2.4-0`（包含 `0.2.1`、`0.2.2` 与 `0.2.3` 系列，包括 `0.2.3-alpha.2`）。
+- **Node.js** 22+（DSH 0.2.3-alpha.2 本身需要 Node 24.22.3+）。
+- **ClinePass 订阅与 API Key**。ClineBot 直接注册到 `ctx.llm`，没有 transport 切换或 loopback 代理。
 
 ## 📦 快速安装
 

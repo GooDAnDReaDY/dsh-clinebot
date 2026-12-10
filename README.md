@@ -4,7 +4,7 @@
 
 <h3>Native ClineBot / ClinePass Provider Companion for DeepSeek Harness</h3>
 
-<p><b>0.6.52</b> adds a configurable provider retry budget: <code>retryMaxRetries</code> (0–10, default 3; 0 disables retries) replaces the hardcoded single retry, applies immediately through an atomic provider-route replace, and is editable in Settings → ClineBot → Advanced and the TUI. The DSH 0.2.3-alpha.2 support and updater fixes from 0.6.49 are retained.</p>
+<p><b>0.6.54</b> now reads the real ClinePass model catalog: plan models get their actual context window, output limit, vision and reasoning capabilities instead of a hardcoded 200K/8192 fallback, so replies and model switching no longer hit the old output/compaction limits. Tool-result images are forwarded to the model instead of being silently dropped. The configurable retry budget and DSH 0.2.3-alpha.2 support are retained.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@goodandready/dsh-clinebot"><img src="https://img.shields.io/npm/v/@goodandready/dsh-clinebot.svg?style=for-the-badge&color=6366f1&labelColor=1e1b4b" alt="npm version"></a>
@@ -53,7 +53,7 @@ Integrating ClinePass into DeepSeek Harness (DSH) natively poses key challenges:
 * ⚡ **SWR Quota & Health Caching**: Instantaneous response time (<2ms) on status queries with background revalidation.
 * 🔀 **Smart Quota-Aware Failover**: Automatic multi-account rotation on stream HTTP 429 and exhausted quota (with 30s storm protection; current request is not retried, subsequent chat requests use the next available account).
 * 🖥️ **Plugin configuration page**: Open the installed ClineBot plugin and choose configure. The page shows the credential name, models, quota, and accounts. It is not a separate sidebar section.
-* 🔄 **Dynamic Subscription Model Sync**: Automatically pulls real models included in your ClinePass plan directly from `GET /api/v1/users/me/plan` with one-click DSH provider sync. Only actual plan models are registered in DSH, while the built-in catalog serves as a rich properties reference and fallback when unsynced.
+* 🔄 **Dynamic Subscription Model Sync**: Pulls the models included in your ClinePass plan from `GET /api/v1/users/me/plan`, then cross-checks `GET /api/v1/ai/cline/recommended-models` and `GET /api/v1/ai/cline/models` for the real context window, output limit, vision and reasoning metadata. Only plan models are registered; the built-in catalog remains the fallback when the feed is unavailable, and output reservations are bounded so DSH compaction always fits.
 * ⚠️ **Quota Exhaustion Alerts**: Real-time visual warning banners when 5-hour rolling limit reaches 80% (warning) and 95% (exhausted), complete with countdown to reset.
 * 📈 **Session Metrics Telemetry**: Live dashboard tracking real in-flight DSH chat requests through the ClineBot provider, prompt and completion tokens, stream latency, and error counts since process startup.
 * 📊 **Live Quota Dashboard**: Visual progress bars for 5-hour rolling limits and weekly windows from the official `GET /users/me/plan/usage-limits` API.
@@ -119,8 +119,10 @@ graph LR
   Registers the `ClineBotAdapter` directly on `ctx.llm`: streaming, model catalogue, reasoning effort, pre-first-token account failover, retry policy, usage accounting and provider metadata.
 * **`lib/transport/cline-transport.js`**:
   OpenAI-compatible SSE transport with connect/idle timeouts, abort handling and upstream error classification.
-* **`lib/models.js`**:
-  Dynamic subscription catalogue, curated fallback properties, reasoning efforts, custom models and plan parsing (`parsePlanIncludedModels`, `getAllModels`, `getDynamicModels`).
+* **`lib/models.js` / `lib/model-capacity.js` / `lib/model-catalog.js`**:
+  Dynamic subscription catalogue, curated fallback properties, reasoning efforts, custom models and plan parsing (`parsePlanIncludedModels`, `getAllModels`, `getDynamicModels`). The capacity module keeps the ClinePass table and bounds the output reservation by the active window; the catalog module joins the `clinePass` feed with `/ai/cline/models` by the last id segment.
+* **`lib/adapter-messages.js`**:
+  Builds the OpenAI-compatible message list. Tool-result images are replayed in a following user message (OpenAI-compatible gateways do not accept image parts inside a `tool` message); unresolved attachments keep their visible placeholder text.
 * **`lib/model-prices.js`**:
   Explicit local cost estimates with per-model overrides. Unknown models stay `unpriced` instead of being reported as $0. When a newly discovered model has no price, the optional `priceAutoSync` setting fetches the public models.dev catalog (at most once per missing set every 6 hours); turn it off in the price card or set `priceAutoSync: false` while keeping the manual Sync button.
 * **`lib/multimodal-budget.js`**:
@@ -144,13 +146,17 @@ graph LR
 
 ---
 
+## Requirements
+
+- **DSH** `>=0.2.1-rc.2 <0.2.4-0` (the `0.2.1`, `0.2.2` and `0.2.3` lines, including `0.2.3-alpha.2`).
+- **Node.js** 22+ (DSH 0.2.3-alpha.2 itself requires Node 24.22.3+).
+- A **ClinePass subscription and API key**. ClineBot registers directly with `ctx.llm`; there is no transport switch or loopback proxy.
+
 ## 📦 Installation
 
 ```bash
 dsh plugin --profile web add @goodandready/dsh-clinebot
 ```
-
-Requires **DSH `>=0.2.1-rc.2 <0.2.4-0`** (the `0.2.1`, `0.2.2` and `0.2.3` lines, including `0.2.3-alpha.2`) and Node 22+ (DSH 0.2.3-alpha.2 itself requires Node 24.22.3+). ClineBot registers directly with `ctx.llm`; there is no transport switch or loopback proxy.
 
 Restart your DeepSeek Harness instance and refresh the browser.
 
@@ -298,7 +304,7 @@ Consumer endpoints such as `/dsh-clinebot/register`, `/dsh-clinebot/unregister`,
 
 ## Visual verification
 
-ClineBot settings in DeepSeek Harness, dark theme, v0.6.52:
+ClineBot settings in DeepSeek Harness, dark theme, v0.6.54:
 
 ![dsh-clinebot visual verification](media/visual-verification.png)
 

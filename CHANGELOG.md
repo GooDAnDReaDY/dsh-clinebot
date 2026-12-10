@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.6.54] - 2026-12-10
+
+### Added
+- **Real ClinePass model capacity (#396, GitHub #26, thanks @Alphafluffykitten)**: dynamic plan entries now join `GET /ai/cline/recommended-models` (`clinePass`) with `GET /ai/cline/models` and the curated capacity table, so models no longer inherit the hardcoded 200K context / 8192 output fallback. Catalog metadata supplies context, completion limit, input modalities and supported parameters; dated aliases keep their wire id and inherit curated vision/reasoning capabilities. Output reservations are bounded by the active window so DSH compaction always has its message budget (`MODEL_SWITCH_COMPACTION_FAILED`). The feed/catalog are cached briefly and degrade to the plan sentence plus static table. Vendor `original*` limits remain separate from the effective ClinePass values.
+
+### Fixed
+- **Tool-result images are forwarded (#397, GitHub #27, thanks @Alphafluffykitten)**: `buildOpenAiPayload()` keeps the `tool` message text-only and replays tool-result images in a following `user` message. Unresolved or offloaded images keep their visible placeholder text instead of disappearing.
+
 ## [0.6.53] - 2026-12-04
 
 - UI: добавлена нативная ссылка `⭐ Star on GitHub` в нижнюю панель настроек (`settings.star_cta`, `en`/`zh`). (Refs: #394)
