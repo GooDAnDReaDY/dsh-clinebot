@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.6.55] - 2026-12-13
+
+### Fixed
+- Installation on DSH 0.3.0-rc.1 is no longer rejected: `engines.dsh` and every `@deepseek-ai/dsh-*` peer now accept the 0.3 line (`>=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0`), cordis accepts 4.2, and the manifest records `0.3.0-rc.1` as compatible (#400).
+- Settings trust checks now use the admission API each core actually exposes: `connection.requestRejection` on 0.2.x and the public `connection.admit` fence on 0.3.0-rc.1, selected by presence at runtime. Missing both warns once and keeps non-loopback requests fail-closed instead of silently skipping the check (#401).
+- `GET /dsh-clinebot/status` reports the active admission mechanism as `connectionAuth`, so a degraded host is visible instead of implicit.
+
+### Added
+- CI workflow (install, `npm audit --omit=dev --audit-level=high`, build and tests) and `scripts/check-compat.mjs`, which fails when `engines.dsh` or a DSH peer rejects the 0.2 or 0.3 core.
+- Tests for both admission APIs, the missing-API fallback and the same-origin allow path.
+
 ## [0.6.54] - 2026-12-10
 
 ### Added

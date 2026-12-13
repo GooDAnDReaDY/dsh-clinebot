@@ -4,7 +4,7 @@
 
 <h3>Нативное подключение провайдера ClineBot / ClinePass для DeepSeek Harness</h3>
 
-<p><b>0.6.54</b> читает реальный каталог моделей ClinePass: модели тарифа получают фактический контекст, лимит вывода, поддержку изображений и reasoning вместо жёсткого fallback 200K/8192 — ответы больше не обрываются на старом лимите, а переключение моделей не упирается в compaction. Изображения из tool-result теперь передаются модели, а не теряются. Настраиваемый бюджет повторов и поддержка DSH 0.2.3-alpha.2 сохранены.</p>
+<p><b>0.6.55</b> читает реальный каталог моделей ClinePass: модели тарифа получают фактический контекст, лимит вывода, поддержку изображений и reasoning вместо жёсткого fallback 200K/8192 — ответы больше не обрываются на старом лимите, а переключение моделей не упирается в compaction. Изображения из tool-result теперь передаются модели, а не теряются. Настраиваемый бюджет повторов и поддержка DSH 0.2.3-alpha.2 сохранены.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@goodandready/dsh-clinebot"><img src="https://img.shields.io/npm/v/@goodandready/dsh-clinebot.svg?style=for-the-badge&color=6366f1&labelColor=1e1b4b" alt="npm version"></a>
@@ -123,7 +123,7 @@ graph LR
 
 ## Требования
 
-- **DSH** `>=0.2.1-rc.2 <0.2.4-0` (линии `0.2.1`, `0.2.2` и `0.2.3`, включая `0.2.3-alpha.2`).
+- **DSH** `>=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0` (линии `0.2.1`, `0.2.2`, `0.2.3` и ядро `0.3.0-rc.1`).
 - **Node.js** 22+ (сам DSH 0.2.3-alpha.2 требует Node 24.22.3+).
 - Подписка **ClinePass и API-ключ**. ClineBot регистрируется напрямую в `ctx.llm`; отдельного transport-переключателя или loopback-прокси нет.
 
@@ -161,7 +161,7 @@ dsh plugin --profile web add @goodandready/dsh-clinebot
 
 ## ⚙️ Конфигурация (Настройки DSH и Web UI)
 
-В DeepSeek Harness 0.2.x (плагин поддерживает `>=0.2.1-rc.2 <0.2.4-0`) настройки управляются через карточку в Web UI или `PUT /dsh-clinebot/config`, а секретные ключи безопасно хранятся в DSH Credentials (`~/.dsh/.credentials.yaml`).
+В DeepSeek Harness 0.2.x и 0.3.0-rc.1 (плагин поддерживает `>=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0`) настройки управляются через карточку в Web UI или `PUT /dsh-clinebot/config`, а секретные ключи безопасно хранятся в DSH Credentials (`~/.dsh/.credentials.yaml`).
 
 ```yaml
 dsh-clinebot:
