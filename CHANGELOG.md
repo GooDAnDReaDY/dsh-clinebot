@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.6.56] - 2026-12-14
+
+### Fixed
+- **DSH Desktop 0.3 settings and quota routes (#29)**: the WebServer already admits a route before dispatch and passes the authenticated `PeerScope` to the handler. `assertTrustedSettingsRequest(req, res, ctx, peer)` now trusts an `owner` peer and no longer calls `connection.admit()` a second time, which failed the Desktop Host/Origin/source fence and produced `Unable to load settings: Forbidden`. Every route declares `auth: 'required'` and forwards the peer; non-owner peers are rejected, and the 0.2.x `requestRejection`/`admit` fallback is unchanged. The updater routes use the same peer contract.
+- **Compatibility metadata (#28)**: the previous range `>=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0` silently excluded the `0.2.2` and `0.2.3` prerelease tuples under default semver. `engines.dsh`, `dsh.compatibility.dsh` and every `@deepseek-ai/dsh-*` peer now anchor each 0.2 line. `scripts/check-compat.mjs` and the compatibility test verify 0.2.1/0.2.2/0.2.3/0.3.0 in both prerelease modes.
+- **DNS-rebinding fence**: without a host admission service, the settings gate now requires the effective `Host`/`X-Forwarded-Host` authority to be a loopback name, so a rebound domain can no longer satisfy the same-authority origin check. The update-status route applies the same rule.
+- **Account settings serialization**: add, delete, rename and active-account writes share one queue and re-read `live()` inside the queued task; the pool is capped at 50 entries and quota fan-out uses four in-flight requests.
+- **Stale quota routing**: cached usage older than its TTL is ignored by least-used routing and `/cline accounts`.
+- **Synthetic context override**: `POST /models/context` mutates persisted `modelContextOverrides` instead of the public view, so the injected `*` row no longer freezes `contextWindow`; bulk overrides are bounded and reject non-finite limits.
+- **Smaller correctness fixes**: stream errors cool down the account on the final attempt, the `/models/visible` write goes through schema validation, `planSyncedAt` no longer reads a property off an array, the stats debounce timer is `unref()`-ed, failure-path usage caching is bounded, upstream error text is sanitized, and UTC/local day keys are unified for budgets and analytics.
+
+### Changed
+- `/keys/discovered` no longer returns local filesystem paths, and expensive routes (`key/verify`, `models/sync`, `keys/discovered`) are throttled per client.
+- `npm test` runs the whole `test/` directory, including the `.mjs` regression test.
+- Client requests combine a caller `AbortSignal` with the timeout signal when the platform supports `AbortSignal.any`.
+
 ## [0.6.55] - 2026-12-13
 
 ### Fixed

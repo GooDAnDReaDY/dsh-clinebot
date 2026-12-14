@@ -4,7 +4,7 @@
 
 <h3>Native ClineBot / ClinePass Provider Companion for DeepSeek Harness</h3>
 
-<p><b>0.6.55</b> now reads the real ClinePass model catalog: plan models get their actual context window, output limit, vision and reasoning capabilities instead of a hardcoded 200K/8192 fallback, so replies and model switching no longer hit the old output/compaction limits. Tool-result images are forwarded to the model instead of being silently dropped. The configurable retry budget and DSH 0.2.3-alpha.2 support are retained.</p>
+<p><b>0.6.56</b> fixes DSH Desktop 0.3 route admission: the settings, quota and account routes now trust the authenticated WebServer peer instead of running a second admission check, so they no longer answer <code>403 Forbidden</code>. The declared compatibility range now accepts every 0.2.x and 0.3.x prerelease, the loopback gate rejects DNS-rebound hosts, and a refreshed release restores the correct compatibility badge in the DSH plugin page.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@goodandready/dsh-clinebot"><img src="https://img.shields.io/npm/v/@goodandready/dsh-clinebot.svg?style=for-the-badge&color=6366f1&labelColor=1e1b4b" alt="npm version"></a>
@@ -148,7 +148,7 @@ graph LR
 
 ## Requirements
 
-- **DSH** `>=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0` (the `0.2.1`, `0.2.2`, `0.2.3` and `0.3.0-rc.1` cores).
+- **DSH** `>=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.2.3-0 || >=0.2.3-alpha.0 <0.2.4-0 || >=0.3.0-alpha.1 <0.4.0-0` (the `0.2.1`, `0.2.2`, `0.2.3` and `0.3.0` cores).
 - **Node.js** 22+ (DSH 0.2.3-alpha.2 itself requires Node 24.22.3+).
 - A **ClinePass subscription and API key**. ClineBot registers directly with `ctx.llm`; there is no transport switch or loopback proxy.
 
@@ -195,7 +195,7 @@ From any DSH chat session, type `/cline` to inspect quota, warning alerts, and s
 
 ## ⚙️ Configuration Reference (DSH Settings & Web UI)
 
-In DeepSeek Harness 0.2.x and 0.3.0-rc.1 (this plugin supports `>=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0`), settings are managed natively via the DSH Web UI Settings card or `PUT /dsh-clinebot/config`, with API keys persisted securely in DSH Credentials storage (`~/.dsh/.credentials.yaml`).
+In DeepSeek Harness 0.2.x and 0.3.x (this plugin supports `>=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.2.3-0 || >=0.2.3-alpha.0 <0.2.4-0 || >=0.3.0-alpha.1 <0.4.0-0`), settings are managed natively via the DSH Web UI Settings card or `PUT /dsh-clinebot/config`, with API keys persisted securely in DSH Credentials storage (`~/.dsh/.credentials.yaml`).
 
 ```yaml
 dsh-clinebot:
@@ -304,7 +304,7 @@ Consumer endpoints such as `/dsh-clinebot/register`, `/dsh-clinebot/unregister`,
 
 ## Visual verification
 
-ClineBot settings in DeepSeek Harness, dark theme, v0.6.54:
+ClineBot settings in DeepSeek Harness, dark theme, v0.6.56:
 
 ![dsh-clinebot visual verification](media/visual-verification.png)
 

@@ -3,7 +3,10 @@ async function fetchWithTimeout(url, opts = {}, ms = 30000) {
   const timer = setTimeout(() => {
     controller.abort()
   }, ms)
-  const signal = opts.signal || controller.signal
+  const anySignal = typeof globalThis.AbortSignal?.any === 'function'
+  const signal = opts.signal
+    ? (anySignal ? globalThis.AbortSignal.any([opts.signal, controller.signal]) : opts.signal)
+    : controller.signal
   try {
     const res = await fetch(url, { ...opts, signal })
     return res

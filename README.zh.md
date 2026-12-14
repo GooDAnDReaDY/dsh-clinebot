@@ -4,7 +4,7 @@
 
 <h3>适用于 DeepSeek Harness 的 ClineBot / ClinePass 原生模型提供商伴侣插件</h3>
 
-<p><b>0.6.55</b> 读取真实的 ClinePass 模型目录：套餐模型获得实际上下文窗口、输出上限、视觉与推理能力，不再回退到 200K/8192，因此回复不再被旧输出上限截断，模型切换也不会卡在 compaction。tool-result 中的图片现在会转发给模型，而不再被丢弃。可配置重试预算与 DSH 0.2.3-alpha.2 支持保持不变。</p>
+<p><b>0.6.56</b> 修复 DSH Desktop 0.3 的路由准入：设置、配额和账户路由现在信任 WebServer 已认证的 peer，不再重复执行准入检查，因此不再返回 <code>403 Forbidden</code>。兼容范围现在接受所有 0.2.x 与 0.3.x 预发布版本，loopback 校验会拒绝 DNS 重绑定主机，新发布的版本也会在 DSH 插件页恢复正确的兼容标记。</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@goodandready/dsh-clinebot"><img src="https://img.shields.io/npm/v/@goodandready/dsh-clinebot.svg?style=for-the-badge&color=6366f1&labelColor=1e1b4b" alt="npm version"></a>
@@ -123,7 +123,7 @@ graph LR
 
 ## 环境要求
 
-- **DSH** `>=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0`（包含 `0.2.1`、`0.2.2`、`0.2.3` 系列与 `0.3.0-rc.1` 内核）。
+- **DSH** `>=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.2.3-0 || >=0.2.3-alpha.0 <0.2.4-0 || >=0.3.0-alpha.1 <0.4.0-0`（包含 `0.2.1`、`0.2.2`、`0.2.3` 系列与 `0.3.0` 内核）。
 - **Node.js** 22+（DSH 0.2.3-alpha.2 本身需要 Node 24.22.3+）。
 - **ClinePass 订阅与 API Key**。ClineBot 直接注册到 `ctx.llm`，没有 transport 切换或 loopback 代理。
 
@@ -163,7 +163,7 @@ dsh plugin --profile web add @goodandready/dsh-clinebot
 
 ## ⚙️ 配置项参考 (DSH 设置与 Web UI)
 
-在 DeepSeek Harness 0.2.x 与 0.3.0-rc.1（本插件支持 `>=0.2.1-rc.2 <0.4.0-0 || >=0.3.0-alpha.1 <0.4.0-0`）中，各项配置通过 Web UI 或 `PUT /dsh-clinebot/config` 原生管理，密钥安全存储于 DSH Credentials 凭据中心 (`~/.dsh/.credentials.yaml`)。
+在 DeepSeek Harness 0.2.x 与 0.3.x（本插件支持 `>=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.2.3-0 || >=0.2.3-alpha.0 <0.2.4-0 || >=0.3.0-alpha.1 <0.4.0-0`）中，各项配置通过 Web UI 或 `PUT /dsh-clinebot/config` 原生管理，密钥安全存储于 DSH Credentials 凭据中心 (`~/.dsh/.credentials.yaml`)。
 
 ```yaml
 dsh-clinebot:
