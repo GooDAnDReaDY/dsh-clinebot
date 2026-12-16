@@ -38,6 +38,35 @@ const STATS_ANY = '[data-composer-stat]'
 const DIALOG_TRIGGER = 'button[aria-haspopup="dialog"]'
 const MISSES_BEFORE_WARNING = 3
 
+function isClineBotSelection(provider, modelId) {
+  const p = String(provider || '').trim().toLowerCase()
+  const model = String(modelId || '')
+  const isClineProvider = p.startsWith('cline') || p === 'llm-clinebot'
+  return (p === '' || isClineProvider) && (isClineProvider || model.startsWith('cline-pass/'))
+}
+
+function findComposerStatsScope(marker) {
+  if (!marker) return null
+  if (typeof marker.closest === 'function') {
+    const dock = marker.closest(COST_ANCHOR)
+    if (dock) return dock
+  }
+  let node = marker.parentElement || null
+  while (node) {
+    if (typeof node.querySelector === 'function' && (node.querySelector(STATS_ANY) || node.querySelector(STATS_ROOT))) {
+      return node
+    }
+    node = node.parentElement
+  }
+  const doc = marker.ownerDocument || (typeof document !== 'undefined' ? document : null)
+  if (doc && typeof doc.querySelector === 'function') {
+    const root = doc.querySelector(STATS_ROOT)
+    if (root) return root
+    return doc.querySelector(STATS_ANY) || null
+  }
+  return null
+}
+
 /**
  * Inject the session cost into the native token-usage pill instead of drawing a
  * second pill. The composer's `conversation.composer.dock` entry is still the
@@ -130,8 +159,7 @@ function ComposerCostEntry(props) {
     ?? (selection?.provider || selection?.model ? selection : null)
   const provider = String(selected?.provider || '')
   const modelId = String(selected?.model || selected?.id || '')
-  const isClineBot = (provider === '' || provider === 'clinebot' || provider === 'llm-clinebot')
-    && (provider === 'clinebot' || provider === 'llm-clinebot' || modelId.startsWith('cline-pass/'))
+  const isClineBot = isClineBotSelection(provider, modelId)
 
   // ClineBot requests are recorded in the plugin's own per-session bucket. That
   // bucket is provider-scoped, unlike the host's session-wide tokenUsage, so a
@@ -205,19 +233,21 @@ function ComposerCostEntry(props) {
     if (!inject || typeof document === 'undefined') return undefined
     const marker = markerRef.current
     if (!marker) return undefined
-    const scope = marker.closest(COST_ANCHOR)
-    if (!scope) return undefined
-
     let host = null
     let root = null
     let valueNode = null
     let misses = 0
 
     const apply = () => {
+      const scope = findComposerStatsScope(marker)
+      if (!scope) return
       if (!root || root.parentNode === null) {
-        const usageAnchor = scope.querySelector(STATS_USAGE) || scope.querySelector(STATS_ANY)
-        const statsRoot = usageAnchor || scope.querySelector(STATS_ROOT) || scope
-        const triggers = statsRoot.querySelectorAll(DIALOG_TRIGGER)
+        const matchesAny = typeof scope.matches === 'function' && scope.matches(STATS_ANY)
+        const usageAnchor = matchesAny
+          ? scope
+          : (typeof scope.querySelector === 'function' ? (scope.querySelector(STATS_USAGE) || scope.querySelector(STATS_ANY)) : null)
+        const statsRoot = usageAnchor || (typeof scope.querySelector === 'function' ? scope.querySelector(STATS_ROOT) : null) || scope
+        const triggers = typeof statsRoot.querySelectorAll === 'function' ? statsRoot.querySelectorAll(DIALOG_TRIGGER) : []
         const button = triggers[triggers.length - 1] || usageAnchor
         if (!button) {
           misses += 1

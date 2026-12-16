@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.57] - 2026-12-16
+
+### Fixed
+- **Session-cost pill on clinepass (#30)**: the composer cost pill gate now accepts any `cline*` provider spelling (`clinepass`, `clinebot`, `llm-clinebot`) and empty provider with `cline-pass/` models instead of only two fixed names.
+- **Missing composer dock wrapper**: the injection scope falls back to ancestor/global `[data-composer-stat]` / `[data-composer-stats]` containers when `[data-slot="conversation.composer.dock"]` is absent, and retries until the stats pill appears.
+
 ## [0.6.56] - 2026-12-14
 
 ### Fixed

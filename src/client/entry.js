@@ -195,3 +195,4 @@ function apply(ctx) {
 }
 
 module.exports = { apply, inject: ['slots', 'locale', 'configForms'] }
+module.exports.__test = { isClineBotSelection, findComposerStatsScope }
