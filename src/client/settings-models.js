@@ -6,14 +6,11 @@
  */
 function useModelSelection({ status, draft, setDraft, load, setErr }) {
   const debounceTimerRef = React.useRef(null)
+  const pendingRef = React.useRef(null)
+  const saveChainRef = React.useRef(Promise.resolve())
 
-  React.useEffect(() => () => {
-    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current)
-  }, [])
-
-  function debounceSaveDisabledModels(nextDisabled, previousDisabled) {
-    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current)
-    debounceTimerRef.current = setTimeout(async () => {
+  const postDisabledModels = React.useCallback((nextDisabled) => {
+    const run = async () => {
       try {
         const res = await fetchWithTimeout(`${ROUTE_PREFIX}/models/toggle`, {
           method: 'POST',
@@ -26,13 +23,34 @@ function useModelSelection({ status, draft, setDraft, load, setErr }) {
       } catch (error) {
         console.warn('[dsh-clinebot] Failed saving disabled models:', error)
         setErr(String(error?.message || error))
-        setDraft((previous) => {
-          if (!previous) return previous
-          const all = status?.availableModels || []
-          const previousEnabled = all.map((model) => model.id).filter((id) => !previousDisabled.includes(id))
-          return { ...previous, disabledModels: previousDisabled, enabledModels: previousEnabled }
-        })
       }
+    }
+    saveChainRef.current = saveChainRef.current.then(run, run)
+    return saveChainRef.current
+  }, [load, setErr])
+
+  React.useEffect(() => () => {
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current)
+    const pending = pendingRef.current
+    pendingRef.current = null
+    if (pending && typeof fetch === 'function') {
+      // Flush a pending debounce on unmount so a quick navigation does not
+      // silently discard the last toggle.
+      fetch(`${ROUTE_PREFIX}/models/toggle`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ disabledModels: pending }),
+        keepalive: true,
+      }).catch(() => null)
+    }
+  }, [])
+
+  function debounceSaveDisabledModels(nextDisabled, previousDisabled) {
+    if (debounceTimerRef.current) clearTimeout(debounceTimerRef.current)
+    pendingRef.current = nextDisabled
+    debounceTimerRef.current = setTimeout(() => {
+      pendingRef.current = null
+      postDisabledModels(nextDisabled)
     }, 400)
   }
 

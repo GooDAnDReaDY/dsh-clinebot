@@ -4,7 +4,7 @@
 
 <h3>Native ClineBot / ClinePass Provider Companion for DeepSeek Harness</h3>
 
-<p><b>0.6.56</b> fixes DSH Desktop 0.3 route admission: the settings, quota and account routes now trust the authenticated WebServer peer instead of running a second admission check, so they no longer answer <code>403 Forbidden</code>. The declared compatibility range now accepts every 0.2.x and 0.3.x prerelease, the loopback gate rejects DNS-rebound hosts, and a refreshed release restores the correct compatibility badge in the DSH plugin page.</p>
+<p><b>0.6.58</b> is a correctness and hardening release: serialized settings writes prevent lost updates and stop accounts from freezing <code>contextWindow</code>; empty plan responses no longer wipe the model catalog; streaming failover, tool-result images and multimodal budgets are fixed; the client no longer trips quota throttles or leaks polls; and the release tooling now actually enforces bundle drift, package budgets and mirror sanitization. DSH 0.2.1/0.2.2/0.2.3 and 0.3.0 lines remain supported.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@goodandready/dsh-clinebot"><img src="https://img.shields.io/npm/v/@goodandready/dsh-clinebot.svg?style=for-the-badge&color=6366f1&labelColor=1e1b4b" alt="npm version"></a>
@@ -142,7 +142,7 @@ graph LR
 * **`lib/tui-settings.js`**:
   `dsh-TUI` section for key, base URL, model filters, active account, context window and output cap.
 * **`lib/client.js`**:
-  Native `settings.section` plus provider card, sidebar meter, center-column quota/analytics panel (modal fallback) and composer cost read-out. No emojis, no full-page panel swap.
+  Native `settings.section` plus sidebar meter, center-column quota/analytics panel (modal fallback) and composer cost read-out. No emojis, no full-page panel swap.
 
 ---
 
@@ -160,7 +160,7 @@ dsh plugin --profile web add @goodandready/dsh-clinebot
 
 Restart your DeepSeek Harness instance and refresh the browser.
 
-### 0.6.0 endpoints
+### Convenience endpoints
 
 | Endpoint | Purpose |
 | --- | --- |
@@ -223,10 +223,10 @@ dsh-clinebot:
   statsRetentionDays: 95
   dailyBudgetUsd: 0
   monthlyBudgetUsd: 0
-  timeoutMs: 30000
+  timeoutMs: 15000
   retryMaxRetries: 3
-  smokeTimeoutMs: 60000
-  streamIdleTimeoutMs: 60000
+  smokeTimeoutMs: 25000
+  streamIdleTimeoutMs: 30000
   accounts:
     - label: Team Key
       apiKeyEnv: CLINEBOT_API_KEY_2
@@ -260,6 +260,18 @@ dsh-clinebot:
 | `streamIdleTimeoutMs` | `number` | `30000` | Idle timeout between SSE stream chunks in milliseconds |
 | `enabledModels` | `array` | *(deprecated)* | Read-only in public config; rejected on `PUT /config` in favor of `disabledModels` |
 | `dynamicModels` | `array` | `[]` | Dynamic models automatically synced from the official plan |
+| `filterModelsByPlan` | `boolean` | `true` | Hide models outside the active subscription plan |
+| `visibleModels` | `array` | `[]` | Exact subset of models exposed in the picker (empty means all) |
+| `contextWindow` | `number` | `0` | Global context override in tokens (0 follows the catalog) |
+| `maxOutputTokens` | `number` | `-1` | Per-turn output cap (`-1` derives, `0` omits the field) |
+| `modelRoutes` | `object` | `{}` | Per-model account routing map |
+| `accountMode` | `string` | `"least_used"` | Account selection strategy: `least_used` or `round_robin` |
+| `webSearch` | `boolean` | `true` | Register the native DSH web search provider |
+| `offloadSeenImages` | `boolean` | `true` | Replace historical images with stable text placeholders |
+| `maxPayloadMb` | `number` | `40` | Multimodal request payload budget |
+| `priceOverrides` | `object` | `{}` | Per-model USD per 1M token rates |
+
+The full schema (including display toggles and cache paths) is defined in `lib/config.js`.
 
 ---
 
@@ -304,7 +316,7 @@ Consumer endpoints such as `/dsh-clinebot/register`, `/dsh-clinebot/unregister`,
 
 ## Visual verification
 
-ClineBot settings in DeepSeek Harness, dark theme, v0.6.56:
+ClineBot settings in DeepSeek Harness, dark theme, v0.6.58:
 
 ![dsh-clinebot visual verification](media/visual-verification.png)
 

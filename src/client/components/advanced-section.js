@@ -25,9 +25,9 @@ function AdvancedSection({ draft, onStage, t }) {
     return Number.isFinite(value) && value > minimum ? undefined : t('settings.save_invalid_number')
   }
   const numeric = (key, minimum) => (raw) => {
-    if (raw === '') return
-    const value = Number(raw)
-    if (Number.isFinite(value) && value > minimum) onStage({ [key]: value })
+    // Stage the raw value even when invalid so the field and validation error
+    // reflect what the user typed instead of silently reverting.
+    onStage({ [key]: raw === '' ? '' : Number(raw) })
   }
   return React.createElement(
     CollapsibleGroup,

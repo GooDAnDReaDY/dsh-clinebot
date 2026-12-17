@@ -92,9 +92,16 @@ function SettingsPage(props) {
       const res = await fetchWithTimeout(`${ROUTE_PREFIX}/update`, {
         method: 'POST',
         headers: { 'x-dsh-plugin-update': '1' },
-      })
+      }, 600000)
       const data = await res.json().catch(() => ({}))
       if (!res.ok || data.ok === false || data.error) throw new Error(data.error || `HTTP ${res.status}`)
+      if (!data.updatedVersion && data.restartRequired !== true) {
+        // Another tab already installed, or nothing was installed: refresh state
+        // instead of claiming this request updated the plugin.
+        setUpdateState((s) => ({ ...s, updating: false }))
+        await checkUpdate()
+        return
+      }
       const newVer = data.updatedVersion || updateState.latestVersion || updateState.currentVersion
       setUpdateState((s) => ({
         ...s,
@@ -122,8 +129,10 @@ function SettingsPage(props) {
     setMsg('')
     try {
       await fn()
+      return true
     } catch (e) {
       setErr(String(e.message || e))
+      return false
     } finally {
       setBusy('')
     }
@@ -187,7 +196,7 @@ function SettingsPage(props) {
   }
 
   async function handleApplyVisible(payload) {
-    await performAction('visible-models', async () => {
+    return performAction('visible-models', async () => {
       const res = await fetchWithTimeout(`${ROUTE_PREFIX}/models/visible`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -216,15 +225,18 @@ function SettingsPage(props) {
 
   const [verifyStatus, setVerifyStatus] = React.useState({ state: 'idle', email: '', plan: '', error: '' })
   const verifyTimerRef = typeof React.useRef === 'function' ? React.useRef(null) : { current: null }
+  const verifySeqRef = typeof React.useRef === 'function' ? React.useRef(0) : { current: 0 }
 
   React.useEffect(() => {
     const raw = String(apiKeyInput || '').trim()
     if (!raw || raw.length < 10) {
+      verifySeqRef.current += 1
       setVerifyStatus({ state: 'idle', email: '', plan: '', error: '' })
       return
     }
     if (verifyTimerRef.current) clearTimeout(verifyTimerRef.current)
     verifyTimerRef.current = setTimeout(async () => {
+      const seq = ++verifySeqRef.current
       setVerifyStatus({ state: 'verifying', email: '', plan: '', error: '' })
       try {
         const res = await fetchWithTimeout(`${ROUTE_PREFIX}/key/verify`, {
@@ -232,12 +244,14 @@ function SettingsPage(props) {
           body: JSON.stringify({ key: raw }),
         })
         const data = await res.json().catch(() => ({}))
+        if (verifySeqRef.current !== seq) return
         if (data.ok && data.valid) {
           setVerifyStatus({ state: 'valid', email: data.email, plan: data.plan, error: '' })
         } else {
           setVerifyStatus({ state: 'invalid', email: '', plan: '', error: data.error || 'Verification failed' })
         }
       } catch (err) {
+        if (verifySeqRef.current !== seq) return
         setVerifyStatus({ state: 'invalid', email: '', plan: '', error: String(err?.message || err) })
       }
     }, 500)
@@ -247,12 +261,12 @@ function SettingsPage(props) {
   }, [apiKeyInput])
 
   function handleFastLogin() {
-    window.open('https://app.cline.bot/settings/api-keys', '_blank')
+    window.open('https://app.cline.bot/settings/api-keys', '_blank', 'noopener,noreferrer')
   }
 
   async function handleConfigPatch(patch) {
     setDraft((d) => ({ ...(d || {}), ...(patch || {}) }))
-    await performAction('patch-config', async () => {
+    const ok = await performAction('patch-config', async () => {
       const res = await fetchWithTimeout(`${ROUTE_PREFIX}/config`, {
         method: 'PUT', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ config: patch }),
@@ -261,6 +275,7 @@ function SettingsPage(props) {
       if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`)
       await load()
     })
+    if (!ok) await load().catch(() => null)
   }
 
   async function handleResetStats() {
@@ -412,7 +427,8 @@ function SettingsPage(props) {
         onApplyVisible: handleApplyVisible,
         onUpdateReasoningEffort: (modelId, effort) => {
           const next = { ...(draft?.modelReasoningDefaults || {}) }
-          if (!effort) delete next[modelId]; else next[modelId] = effort
+          if (!effort) delete next[modelId]
+          else Object.defineProperty(next, modelId, { value: effort, enumerable: true, configurable: true, writable: true })
           staged.stage({ modelReasoningDefaults: next })
         },
         t,

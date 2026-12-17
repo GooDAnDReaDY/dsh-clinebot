@@ -21,13 +21,16 @@ function PriceSection({ modelsList = [], priceOverrides = {}, priceAutoSync = tr
 
   const update = (modelId, field, raw) => {
     const next = { ...(priceOverrides || {}) }
-    const current = { ...(next[modelId] || {}) }
+    const existing = Object.hasOwn(next, modelId) && next[modelId] && typeof next[modelId] === 'object'
+      ? next[modelId]
+      : {}
+    const current = { ...existing }
     const value = String(raw ?? '').trim()
     const numeric = Number(value)
     if (value === '' || !Number.isFinite(numeric) || numeric < 0) delete current[field]
     else current[field] = numeric
     if (Object.keys(current).length === 0) delete next[modelId]
-    else next[modelId] = current
+    else Object.defineProperty(next, modelId, { value: current, enumerable: true, configurable: true, writable: true })
     onConfigUpdate({ priceOverrides: next })
   }
 

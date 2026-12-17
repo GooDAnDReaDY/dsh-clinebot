@@ -133,7 +133,7 @@ function ComposerCostEntry(props) {
       active = false
       if (timer) clearTimeout(timer)
     }
-  }, [sessionId, projectedTokens])
+  }, [sessionId])
 
   React.useEffect(() => {
     if (projectedTokens || sessionId) return undefined
@@ -228,6 +228,8 @@ function ComposerCostEntry(props) {
     ...(priced ? [`${t('composer.price_source')} ${source === 'override' ? t('composer.price_override') : source === 'public' ? t('composer.price_public') : t('composer.price_estimate')}`] : []),
   ].join(' · ')
   const inject = isClineBot && priced && total > 0
+  const displayRef = React.useRef({ costDisplay, title })
+  displayRef.current = { costDisplay, title }
 
   React.useEffect(() => {
     if (!inject || typeof document === 'undefined') return undefined
@@ -274,8 +276,9 @@ function ComposerCostEntry(props) {
         button.appendChild(root)
       }
       if (root.parentNode !== host) host.appendChild(root)
-      if (valueNode.textContent !== costDisplay) valueNode.textContent = costDisplay
-      if (root.title !== title) root.title = title
+      const { costDisplay: nextDisplay, title: nextTitle } = displayRef.current
+      if (valueNode.textContent !== nextDisplay) valueNode.textContent = nextDisplay
+      if (root.title !== nextTitle) root.title = nextTitle
     }
 
     apply()
@@ -294,7 +297,7 @@ function ComposerCostEntry(props) {
       if (timer) clearTimeout(timer)
       if (root?.parentNode) root.parentNode.removeChild(root)
     }
-  }, [inject, costDisplay, title])
+  }, [inject])
 
   if (!configSnapshot?.value?.showComposerCost) return null
   if (total === 0 && !stats) return null

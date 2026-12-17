@@ -4,11 +4,11 @@
 
 <h3>适用于 DeepSeek Harness 的 ClineBot / ClinePass 原生模型提供商伴侣插件</h3>
 
-<p><b>0.6.56</b> 修复 DSH Desktop 0.3 的路由准入：设置、配额和账户路由现在信任 WebServer 已认证的 peer，不再重复执行准入检查，因此不再返回 <code>403 Forbidden</code>。兼容范围现在接受所有 0.2.x 与 0.3.x 预发布版本，loopback 校验会拒绝 DNS 重绑定主机，新发布的版本也会在 DSH 插件页恢复正确的兼容标记。</p>
+<p><b>0.6.58</b> 是正确性与安全加固版本：设置写入改为串行化，避免丢失更新并防止账户操作冻结 <code>contextWindow</code>；空套餐响应不再清空模型目录；修复流式故障转移、tool-result 图片与多模态预算；客户端不再触发额度 429 或泄漏轮询；发布工具现在真正校验客户端包漂移、包大小预算与镜像净化。DSH 0.2.1/0.2.2/0.2.3 与 0.3.0 支持保持不变。</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@goodandready/dsh-clinebot"><img src="https://img.shields.io/npm/v/@goodandready/dsh-clinebot.svg?style=for-the-badge&color=6366f1&labelColor=1e1b4b" alt="npm version"></a>
-  <a href="../LICENSE"><img src="https://img.shields.io/github/license/GooDAnDReaDY/dsh-clinebot.svg?style=for-the-badge&color=10b981&labelColor=064e3b" alt="license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/GooDAnDReaDY/dsh-clinebot.svg?style=for-the-badge&color=10b981&labelColor=064e3b" alt="license"></a>
   <a href="https://github.com/topics/dsh-plugin"><img src="https://img.shields.io/badge/DSH-Plugin-8b5cf6.svg?style=for-the-badge&labelColor=2e1065" alt="DSH Plugin"></a>
   <a href="https://nodejs.org"><img src="https://img.shields.io/badge/Node-22%2B-f59e0b.svg?style=for-the-badge&labelColor=451a03" alt="Node version"></a>
 </p>
@@ -117,7 +117,7 @@ graph LR
   * `saveCredentialKey`：将密钥安全写入 `~/.dsh/.credentials.yaml`。
   * `smokeChat`：毫秒级网络探活与非流式延迟测试，并记录会话指标。
 * **`lib/index.js`**：Cordis 插件主生命周期服务，注册后端 REST API 路由（含 `/dsh-clinebot/models/sync`）、额度预警计算与 `/cline` 聊天斜杠指令。
-* **`lib/client.js`**：插件行配置页（`plugins.row.config`），含预警横幅、会话指标、一键模型同步，以及后备插件卡片（`settings.plugin.item`）。没有 `settings.section` 侧边栏项。
+* **`lib/client.js`**：原生 `settings.section` 设置分区（order 30）、侧边栏底部额度指示器、配额/分析面板（`main`，支持模态回退）以及输入框会话费用徽标。
 
 ---
 
@@ -187,10 +187,10 @@ dsh-clinebot:
   statsRetentionDays: 95
   dailyBudgetUsd: 0
   monthlyBudgetUsd: 0
-  timeoutMs: 30000
+  timeoutMs: 15000
   retryMaxRetries: 3
-  smokeTimeoutMs: 60000
-  streamIdleTimeoutMs: 60000
+  smokeTimeoutMs: 25000
+  streamIdleTimeoutMs: 30000
   accounts:
     - label: Team Key
       apiKeyEnv: CLINEBOT_API_KEY_2

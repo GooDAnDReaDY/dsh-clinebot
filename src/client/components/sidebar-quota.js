@@ -65,16 +65,20 @@ function SidebarQuota({ ctx, wide, t: propT, open: openPanel }) {
   // Poll only while the meter is on screen — a hidden meter has nothing to refresh.
   React.useEffect(() => {
     if (!show) return undefined
+    let active = true
     let timer = null
     const scheduleNext = () => {
       timer = setTimeout(async () => {
         await loadQuota()
-        scheduleNext()
+        if (active) scheduleNext()
       }, 60000)
     }
     loadQuota()
     scheduleNext()
-    return () => { if (timer) clearTimeout(timer) }
+    return () => {
+      active = false
+      if (timer) clearTimeout(timer)
+    }
   }, [loadQuota, show])
 
   if (!show) return null
@@ -169,7 +173,7 @@ function SidebarQuota({ ctx, wide, t: propT, open: openPanel }) {
         const hasData = value !== null
         const warn = hasData && value >= 85
         const reset = hasData && typeof formatResetCountdown === 'function'
-          ? formatResetCountdown(window.value?.resetsAt)
+          ? formatResetCountdown(window.value?.resetsAt, t)
           : ''
         const resetText = reset
           ? ` · ${reset === 'resetting' ? t('quota.resetting') : reset}`

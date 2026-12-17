@@ -40,7 +40,7 @@ function UpdateBanner({ updateState, handleTriggerUpdate, handleCheckUpdate, t }
                 ? React.createElement('span', { className: 'cb-badge cb-badge-bad' }, t('update.check_failed'))
                 : null
       ),
-      isAvailable
+      isAvailable && updateState.canAutoUpdate !== false
         ? React.createElement(
             'button',
             {
@@ -51,7 +51,9 @@ function UpdateBanner({ updateState, handleTriggerUpdate, handleCheckUpdate, t }
             },
             updateState.updating ? t('update.updating') : t('update.btn')
           )
-        : isError && handleCheckUpdate
+        : isAvailable
+          ? React.createElement('span', { className: 'cb-muted' }, t('update.manual'))
+          : isError && handleCheckUpdate
           ? React.createElement(
               'button',
               {

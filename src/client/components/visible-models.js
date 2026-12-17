@@ -67,7 +67,11 @@ function VisibleModelsSub({
     if (typeof onApplyVisible !== 'function') return
     setApplyState({ busy: true, message: '' })
     try {
-      await onApplyVisible({ visibleModels: isAllVisible ? [] : visibleModels, filterModelsByPlan })
+      const ok = await onApplyVisible({ visibleModels: isAllVisible ? [] : visibleModels, filterModelsByPlan })
+      if (ok === false) {
+        setApplyState({ busy: false, message: '' })
+        return
+      }
       setApplyState({ busy: false, message: t('models.visible_applied') })
     } catch (err) {
       setApplyState({ busy: false, message: t('models.visible_failed', { error: String(err?.message || err) }) })

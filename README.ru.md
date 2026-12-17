@@ -4,11 +4,11 @@
 
 <h3>Нативное подключение провайдера ClineBot / ClinePass для DeepSeek Harness</h3>
 
-<p><b>0.6.56</b> исправляет допуск маршрутов в DSH Desktop 0.3: страницы настроек, квот и аккаунтов теперь доверяют аутентифицированному peer WebServer и не выполняют повторную проверку допуска, поэтому больше не отвечают <code>403 Forbidden</code>. Диапазон совместимости принимает все пререлизы 0.2.x и 0.3.x, loopback-проверка отклоняет DNS-rebound хосты, а новый релиз восстанавливает корректный бейдж совместимости на странице плагина DSH.</p>
+<p><b>0.6.58</b> — релиз корректности и усиления безопасности: сериализованные записи настроек устраняют потерю изменений и не дают аккаунтам «замораживать» <code>contextWindow</code>; пустой ответ плана больше не стирает каталог моделей; исправлены failover потоковых ошибок, изображения tool-result и мультимодальный бюджет; клиент больше не ловит 429 на квотах и не оставляет поллеры после размонтирования; релизный тулинг реально проверяет дрейф бандла, бюджет пакета и санитизацию зеркала. Поддержка линий DSH 0.2.1/0.2.2/0.2.3 и 0.3.0 сохранена.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@goodandready/dsh-clinebot"><img src="https://img.shields.io/npm/v/@goodandready/dsh-clinebot.svg?style=for-the-badge&color=6366f1&labelColor=1e1b4b" alt="npm version"></a>
-  <a href="../LICENSE"><img src="https://img.shields.io/github/license/GooDAnDReaDY/dsh-clinebot.svg?style=for-the-badge&color=10b981&labelColor=064e3b" alt="license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/GooDAnDReaDY/dsh-clinebot.svg?style=for-the-badge&color=10b981&labelColor=064e3b" alt="license"></a>
   <a href="https://github.com/topics/dsh-plugin"><img src="https://img.shields.io/badge/DSH-Plugin-8b5cf6.svg?style=for-the-badge&labelColor=2e1065" alt="DSH Plugin"></a>
   <a href="https://nodejs.org"><img src="https://img.shields.io/badge/Node-22%2B-f59e0b.svg?style=for-the-badge&labelColor=451a03" alt="Node version"></a>
 </p>
@@ -117,7 +117,7 @@ graph LR
   * `saveCredentialKey`: атомарная запись ключей в `~/.dsh/.credentials.yaml`.
   * `smokeChat`: замер задержки и тестовый пинг с фиксацией статистики.
 * **`lib/index.js`**: сервис Cordis, регистрация системных маршрутов (включая `/dsh-clinebot/models/sync`), расчет порогов предупреждения квоты и слэш-команды `/cline`.
-* **`lib/client.js`**: страница конфигурации строки плагина (`plugins.row.config`) с предупреждениями, статистикой сессии, синхронизацией моделей и запасной карточкой (`settings.plugin.item`). Пункта `settings.section` в боковом меню нет.
+* **`lib/client.js`**: нативная секция настроек `settings.section` (order 30), индикатор квоты в футере сайдбара, панель квот/аналитики (`main`, модальный fallback) и бейдж стоимости сессии в композере.
 
 ---
 
@@ -185,10 +185,10 @@ dsh-clinebot:
   statsRetentionDays: 95
   dailyBudgetUsd: 0
   monthlyBudgetUsd: 0
-  timeoutMs: 30000
+  timeoutMs: 15000
   retryMaxRetries: 3
-  smokeTimeoutMs: 60000
-  streamIdleTimeoutMs: 60000
+  smokeTimeoutMs: 25000
+  streamIdleTimeoutMs: 30000
   accounts:
     - label: Team Key
       apiKeyEnv: CLINEBOT_API_KEY_2

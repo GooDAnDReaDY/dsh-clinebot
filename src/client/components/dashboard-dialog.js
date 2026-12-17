@@ -38,22 +38,30 @@ function DashboardDialog(props) {
         fetchWithTimeout(`${ROUTE_PREFIX}/status`, { cache: 'no-store' }),
         fetchWithTimeout(`${ROUTE_PREFIX}/accounts/usage`, { cache: 'no-store' }),
       ])
-      const uJson = await uRes.json().catch(() => ({}))
-      const sJson = await sRes.json().catch(() => ({}))
-      const aJson = await aRes.json().catch(() => ({}))
-      const failed = [uJson, sJson, aJson].find((entry) => entry && entry.ok === false)
-      if (failed) throw new Error(failed.error || 'usage unavailable')
-      if (uJson?.ok) setData(uJson)
-      if (sJson?.ok) setStatus(sJson)
-      if (aJson?.ok) {
+      const [uJson, sJson, aJson] = await Promise.all([
+        uRes.json().catch(() => ({})),
+        sRes.json().catch(() => ({})),
+        aRes.json().catch(() => ({})),
+      ])
+      const failures = []
+      let applied = false
+      if (uRes.ok && uJson?.ok) { setData(uJson); applied = true }
+      else failures.push(uJson?.error || `usage: HTTP ${uRes.status}`)
+      if (sRes.ok && sJson?.ok) { setStatus(sJson); applied = true }
+      else failures.push(sJson?.error || `status: HTTP ${sRes.status}`)
+      if (aRes.ok && aJson?.ok) {
         setAccountsUsage(aJson)
         setSelectedAccount((current) => {
           const accounts = Array.isArray(aJson.accounts) ? aJson.accounts : []
           if (accounts.some((entry) => entry.apiKeyEnv === current)) return current
           return aJson.activeAccount || accounts[0]?.apiKeyEnv || ''
         })
+        applied = true
+      } else {
+        failures.push(aJson?.error || `accounts: HTTP ${aRes.status}`)
       }
-      setUpdatedAt(new Date().toLocaleTimeString())
+      if (applied) setUpdatedAt(new Date().toLocaleTimeString())
+      if (failures.length > 0) setErr(failures.join(' · '))
     } catch (e) {
       setErr(String(e?.message || e))
     } finally {
@@ -116,7 +124,7 @@ function DashboardDialog(props) {
 
 
 
-  const plan = data?.plan || status?.config?.defaultModel || 'ClinePass'
+  const plan = data?.plan || 'ClinePass'
   const email = data?.user?.email || ''
   const activeAcc = status?.config?.activeAccount || t('dashboard.auto_account')
   const enabledCount = status?.config?.enabledModels?.length || 0

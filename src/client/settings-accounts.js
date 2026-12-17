@@ -5,7 +5,7 @@
  */
 function createAccountActions({ performAction, load, t, setMsg }) {
   async function handlePinAccount(accountEnv) {
-    await performAction('pin-account', async () => {
+    return performAction('pin-account', async () => {
       const res = await fetchWithTimeout(`${ROUTE_PREFIX}/accounts/active`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -18,7 +18,7 @@ function createAccountActions({ performAction, load, t, setMsg }) {
   }
 
   async function handleAddAccount({ label, apiKeyEnv, apiKey, id }) {
-    await performAction('add-account', async () => {
+    return performAction('add-account', async () => {
       const endpoint = id ? `${ROUTE_PREFIX}/keys/discovered/import` : `${ROUTE_PREFIX}/accounts`
       const payload = id ? { id, label, apiKeyEnv } : { label, apiKeyEnv, apiKey }
       const res = await fetchWithTimeout(endpoint, {
@@ -34,7 +34,7 @@ function createAccountActions({ performAction, load, t, setMsg }) {
   }
 
   async function handleDeleteAccount(accountEnv, deleteSecret = true) {
-    await performAction('delete-account', async () => {
+    return performAction('delete-account', async () => {
       const res = await fetchWithTimeout(`${ROUTE_PREFIX}/accounts/delete`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -47,7 +47,7 @@ function createAccountActions({ performAction, load, t, setMsg }) {
   }
 
   async function handleRenameAccount(accountEnv, label) {
-    await performAction('rename-account', async () => {
+    return performAction('rename-account', async () => {
       const res = await fetchWithTimeout(`${ROUTE_PREFIX}/accounts/rename`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -60,7 +60,7 @@ function createAccountActions({ performAction, load, t, setMsg }) {
   }
 
   async function handleClearKey(accountEnv) {
-    await performAction('clear-key', async () => {
+    return performAction('clear-key', async () => {
       const res = await fetchWithTimeout(`${ROUTE_PREFIX}/accounts/key/clear`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },

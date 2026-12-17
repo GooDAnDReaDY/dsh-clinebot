@@ -56,12 +56,12 @@ function AnalyticsPanelView({
       { className: 'cb-row', style: { gap: '6px', marginBottom: '8px' } },
       React.createElement(
         'a',
-        { href: '/dsh-clinebot/stats/export?format=json', download: 'clinebot-stats.json', className: 'cb-btn cb-btn-link' },
+        { href: `${ROUTE_PREFIX}/stats/export?format=json`, download: 'clinebot-stats.json', className: 'cb-btn cb-btn-link' },
         t('stats.export_json')
       ),
       React.createElement(
         'a',
-        { href: '/dsh-clinebot/stats/export', download: 'clinebot-stats.csv', className: 'cb-btn cb-btn-link' },
+        { href: `${ROUTE_PREFIX}/stats/export`, download: 'clinebot-stats.csv', className: 'cb-btn cb-btn-link' },
         t('stats.export_csv')
       )
     ),

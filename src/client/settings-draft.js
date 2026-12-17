@@ -78,10 +78,17 @@ function useStagedConfig({ status, draft, setDraft, load, t, pendingRef }) {
       })
       const data = await res.json().catch(() => ({}))
       if (!res.ok || data.ok === false) throw new Error(data.error || `HTTP ${res.status}`)
-      pendingRef.current = {}
-      setPending({})
+      // Keep edits staged while the PUT was in flight; only clear the keys we
+      // actually sent, and only when their value did not change meanwhile.
+      const remaining = {}
+      for (const [key, value] of Object.entries(pendingRef.current || {})) {
+        if (Object.hasOwn(patch, key) && Object.is(value, patch[key])) continue
+        remaining[key] = value
+      }
+      pendingRef.current = remaining
+      setPending(remaining)
       await load()
-      setSaveState('saved')
+      setSaveState(Object.keys(remaining).length > 0 ? 'unsaved' : 'saved')
       if (savedTimer.current) clearTimeout(savedTimer.current)
       savedTimer.current = setTimeout(() => {
         setSaveState((current) => (current === 'saved' ? 'idle' : current))

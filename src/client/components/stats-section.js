@@ -34,7 +34,7 @@ function StatsSection({ status, onResetStats, busy, t }) {
         React.createElement(
           'a',
           {
-            href: '/dsh-clinebot/stats/export?format=json',
+            href: `${ROUTE_PREFIX}/stats/export?format=json`,
             download: 'clinebot-stats.json',
             className: 'cb-btn cb-btn-link',
           },
@@ -44,7 +44,7 @@ function StatsSection({ status, onResetStats, busy, t }) {
         React.createElement(
           'a',
           {
-            href: '/dsh-clinebot/stats/export',
+            href: `${ROUTE_PREFIX}/stats/export`,
             download: 'clinebot-stats.csv',
             className: 'cb-btn cb-btn-link',
           },

@@ -32,6 +32,7 @@ function AccountsSection({
   const [history, setHistory] = React.useState([])
   const [historyLoading, setHistoryLoading] = React.useState(false)
   const [usageError, setUsageError] = React.useState('')
+  const hasUsageRef = React.useRef(false)
 
   React.useEffect(() => {
     let active = true
@@ -48,18 +49,30 @@ function AccountsSection({
   React.useEffect(() => {
     let active = true
     fetchWithTimeout(`${ROUTE_PREFIX}/accounts/usage`, { cache: 'no-store' })
-      .then((response) => (response.ok ? response.json() : Promise.reject(new Error(`HTTP ${response.status}`))))
+      .then(async (response) => {
+        const data = await response.json().catch(() => ({}))
+        if (!response.ok || !data?.ok || !Array.isArray(data.accounts)) {
+          throw new Error(data?.error || `HTTP ${response.status}`)
+        }
+        return data
+      })
       .then((data) => {
         if (!active) return
-        if (!data?.ok || !Array.isArray(data.accounts)) throw new Error(data?.error || 'usage unavailable')
         const next = {}
         for (const entry of data.accounts) next[entry.apiKeyEnv] = entry
+        hasUsageRef.current = true
         setUsageByAccount(next)
         setUsageError('')
       })
-      .catch((err) => { if (active) setUsageError(String(err?.message || err)) })
+      .catch((err) => {
+        if (!active) return
+        const message = String(err?.message || err)
+        // The route is throttled; keep the last snapshot on a transient 429.
+        if (hasUsageRef.current && /too many requests|429/i.test(message)) return
+        setUsageError(message)
+      })
     return () => { active = false }
-  }, [accountSignature, status?.activeAccount, busy])
+  }, [accountSignature, status?.activeAccount])
 
   function toggleHistory() {
     if (historyOpen) {
@@ -94,11 +107,12 @@ function AccountsSection({
   async function submitAdd(event) {
     if (event?.preventDefault) event.preventDefault()
     if (!newKey.trim() || typeof handleAddAccount !== 'function') return
-    await handleAddAccount({
+    const ok = await handleAddAccount({
       label: newLabel.trim() || newEnv.trim(),
       apiKeyEnv: newEnv.trim(),
       apiKey: newKey.trim(),
     })
+    if (!ok) return
     setNewLabel('')
     setNewEnv('')
     setNewKey('')
@@ -107,11 +121,12 @@ function AccountsSection({
 
   async function importDiscovered(item) {
     if (typeof handleAddAccount !== 'function') return
-    await handleAddAccount({
+    const ok = await handleAddAccount({
       label: item.source || nextEnvName(),
       apiKeyEnv: nextEnvName(),
       id: item.id,
     })
+    if (!ok) return
     setDiscoveredKeys((previous) => previous.filter((entry) => entry.id !== item.id))
   }
 
@@ -123,7 +138,8 @@ function AccountsSection({
 
   async function submitRename(account) {
     if (typeof handleRenameAccount === 'function') {
-      await handleRenameAccount(account.apiKeyEnv, renameValue.trim() || account.apiKeyEnv)
+      const ok = await handleRenameAccount(account.apiKeyEnv, renameValue.trim() || account.apiKeyEnv)
+      if (!ok) return
     }
     setRenameFor('')
     setRenameValue('')
@@ -131,13 +147,14 @@ function AccountsSection({
 
   async function runConfirm() {
     if (!confirmAction) return
+    let ok = true
     if (confirmAction.type === 'delete' && typeof handleDeleteAccount === 'function') {
-      await handleDeleteAccount(confirmAction.env, true)
+      ok = await handleDeleteAccount(confirmAction.env, true)
     }
     if (confirmAction.type === 'clear' && typeof handleClearKey === 'function') {
-      await handleClearKey(confirmAction.env)
+      ok = await handleClearKey(confirmAction.env)
     }
-    setConfirmAction(null)
+    if (ok !== false) setConfirmAction(null)
   }
 
   function dotClass(account, live) {

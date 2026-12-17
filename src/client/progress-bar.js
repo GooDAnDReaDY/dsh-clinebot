@@ -44,8 +44,9 @@ function formatForecastDuration(ms, t) {
 
 function quotaForecast(window, windowMs, t) {
   const used = Number(window?.percentUsed)
-  const remaining = Number.isFinite(Number(window?.remainingPercent))
-    ? Number(window.remainingPercent)
+  const rawRemaining = window?.remainingPercent
+  const remaining = rawRemaining !== null && rawRemaining !== undefined && Number.isFinite(Number(rawRemaining))
+    ? Number(rawRemaining)
     : 100 - used
   const resetAt = new Date(window?.resetsAt).getTime()
   const span = Number(windowMs)

@@ -8,10 +8,10 @@ node_modules
 *.pem
 *.key
 *.crt
-credentials.yaml
-.credentials.yaml
+credentials*
 dist/
 coverage/
+.dsh-test/
 .worktrees/
 .commandcode/
 dsh-health-out/

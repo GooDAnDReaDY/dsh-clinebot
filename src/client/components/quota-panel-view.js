@@ -69,7 +69,7 @@ function QuotaPanelView({
           ? React.createElement(ProgressBar, {
               label: t('quota.window_5h'),
               percentUsed: selectedUsage.windows.fiveHour.percentUsed || 0,
-              remainingPercent: selectedUsage.windows.fiveHour.remainingPercent || 100,
+              remainingPercent: selectedUsage.windows.fiveHour.remainingPercent ?? (100 - (selectedUsage.windows.fiveHour.percentUsed || 0)),
               resetsAt: selectedUsage.windows.fiveHour.resetsAt,
               windowMs: 5 * 60 * 60 * 1000,
               t,
@@ -79,7 +79,7 @@ function QuotaPanelView({
           ? React.createElement(ProgressBar, {
               label: t('quota.window_weekly'),
               percentUsed: selectedUsage.windows.weekly.percentUsed || 0,
-              remainingPercent: selectedUsage.windows.weekly.remainingPercent || 100,
+              remainingPercent: selectedUsage.windows.weekly.remainingPercent ?? (100 - (selectedUsage.windows.weekly.percentUsed || 0)),
               resetsAt: selectedUsage.windows.weekly.resetsAt,
               windowMs: 7 * 24 * 60 * 60 * 1000,
               t,
@@ -89,7 +89,7 @@ function QuotaPanelView({
           ? React.createElement(ProgressBar, {
               label: t('quota.window_monthly'),
               percentUsed: selectedUsage.windows.monthly.percentUsed || 0,
-              remainingPercent: selectedUsage.windows.monthly.remainingPercent || 100,
+              remainingPercent: selectedUsage.windows.monthly.remainingPercent ?? (100 - (selectedUsage.windows.monthly.percentUsed || 0)),
               resetsAt: selectedUsage.windows.monthly.resetsAt,
               windowMs: 30 * 24 * 60 * 60 * 1000,
               t,

@@ -1,10 +1,30 @@
 # Changelog
 
+All notable changes to `@goodandready/dsh-clinebot` will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [0.6.58] - 2026-12-17
+
+### Fixed
+- **Settings integrity**: `settingsApi.update()` now merges the stored `plainConfig` instead of the derived public view, so adding an account no longer persists the synthetic `*` context override or a fallback `defaultModel`; all settings writers use a serialized `mutate()` read-modify-write inside the write lock, eliminating lost updates between config, model and account routes.
+- **Provider sync and models**: an empty upstream model list no longer wipes the verified catalog or its disk cache; the subscription catalog cache is scoped to the account; `resolveActiveAccountKey` matches labels; `listModels` and `publicConfig` share one visibility rule; `all-original` and per-model limits pass through `boundedOutputLimit`.
+- **Adapter/streaming**: the non-stream JSON fallback buffers until content commits (so failover is not blocked by an empty completion); in-band stream errors are normalized via `classifyUpstreamError`, including `RATE_LIMIT`, `INSUFFICIENT_CREDITS` and `AUTH` rotation; consecutive tool-result images are emitted after the whole tool run; `maxPayloadBytes: 0` evicts every image including unknown-size attachments; error-body reads honor abort signals; `resolveAttachments` uses the strict-proxy-safe `attachmentStore`.
+- **Stats, prices and probes**: `errorsOnly` reaches `getAnalytics`; the stats logger is wired; valid JSON without `totals` gets a corrupt backup; price sync retries after transient failures; price catalog responses are size-bounded and price maps are prototype-safe; `probeHealth` rejects insecure remote URLs; cooldown and config collection sizes are bounded.
+- **Client UI**: account actions no longer trigger duplicate `/accounts/usage` 429s; sidebar polling stops on unmount; composer cost no longer refetches on every usage token; staged settings, model toggles and key verification are race-safe; update actions require a real install result and respect `canAutoUpdate`; failed actions keep forms open; dashboard sub-requests fail independently; zero remaining quota renders as exhausted; numeric inputs validate visibly; price/reasoning maps are `__proto__`-safe; locale interpolation is literal and dead locale keys were removed.
+- **Release tooling**: `npm test` checks bundle drift before rebuilding; build and test share the 228 KiB budget; `publish-github.sh` rejects forbidden paths and mirrors `package-lock.json`; `deploy.sh` validates the bundle URL/marker and keeps the web token out of argv; CI keeps a strict shipped-runtime audit and a non-blocking dev-toolchain advisory (the package ships no runtime dependencies; ESLint's `cross-spawn` has no compatible 7.x fix); `zod` is pinned to a fixed version, `lefthook` is a real devDependency, and lockfile metadata is regenerated.
+
+### Changed
+- `X-Forwarded-Host` is never used as the origin authority; a reverse proxy must preserve `Host` like DSH's own host fence requires.
+- Removed unused locale keys and scoped the dead-key audit so it no longer scans the generated bundle.
+
 ## [0.6.57] - 2026-12-16
 
 ### Fixed
 - **Session-cost pill on clinepass (#30)**: the composer cost pill gate now accepts any `cline*` provider spelling (`clinepass`, `clinebot`, `llm-clinebot`) and empty provider with `cline-pass/` models instead of only two fixed names.
 - **Missing composer dock wrapper**: the injection scope falls back to ancestor/global `[data-composer-stat]` / `[data-composer-stats]` containers when `[data-slot="conversation.composer.dock"]` is absent, and retries until the stats pill appears.
+- **Local-day analytics**: day buckets are parsed as local midnight, so today's bucket is not dropped in positive UTC offsets.
 
 ## [0.6.56] - 2026-12-14
 
@@ -43,16 +63,13 @@
 
 ## [0.6.53] - 2026-12-04
 
-- UI: добавлена нативная ссылка `⭐ Star on GitHub` в нижнюю панель настроек (`settings.star_cta`, `en`/`zh`). (Refs: #394)
+### Added
+- UI: native `⭐ Star on GitHub` link in the settings footer (`settings.star_cta`, `en`/`zh`) (#394).
 
 ## [0.6.52] - 2026-12-02
 
-- Fix: `saveStatsSync` больше не теряет статистику молча — сбой записи логируется через инжектированный logger, возвращается `false`, ошибка доступна через `getLastStatsSaveError()`, а временный `.tmp` удаляется при неудаче (Fixes: #390).
-
-All notable changes to `@goodandready/dsh-clinebot` will be documented in this file.
-
-The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
-and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+### Fixed
+- `saveStatsSync` no longer drops statistics silently: write failures are logged through the injected logger, `false` is returned, the error is available via `getLastStatsSaveError()`, and the temporary `.tmp` file is removed on failure (#390).
 
 ## [0.6.51] - 2026-11-26
 
