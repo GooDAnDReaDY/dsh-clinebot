@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.6.59] - 2026-12-24
+
+### Added
+- Vendored internal dsh-plugin-kit 0.2.0 into lib/kit/ (no runtime package dependency).
+- Standard files and scripts/dsh-plugin-check.mjs; npm run check:self.
+
 All notable changes to `@goodandready/dsh-clinebot` will be documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),

@@ -1,6 +1,6 @@
 {
   "name": "@goodandready/dsh-clinebot",
-  "version": "0.6.58",
+  "version": "0.6.59",
   "description": "DeepSeek Harness companion for ClineBot / ClinePass: dynamic subscription models sync, quota exhaustion warnings, session metrics, dedicated settings page, live usage limits, and /cline slash-command.",
   "license": "MIT",
   "type": "module",
@@ -19,7 +19,8 @@
     "README.zh.md",
     "CHANGELOG.md",
     "LICENSE",
-    "media/visual-verification.png"
+    "media/visual-verification.png",
+    "SECURITY.md"
   ],
   "keywords": [
     "dsh",
@@ -35,11 +36,12 @@
   ],
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/GooDAnDReaDY/dsh-clinebot.git"
+    "url": "https://github.com/GooDAnDReaDY/dsh-clinebot.git"
   },
   "scripts": {
     "build:client": "node scripts/build-client.js",
-    "test": "node scripts/build-client.js --check && node scripts/build-client.js && node --import ./test/_setup.mjs --test \"test/*.test.js\" \"test/*.test.mjs\" && node scripts/check-compat.mjs"
+    "test": "node scripts/build-client.js --check && node scripts/build-client.js && node --import ./test/_setup.mjs --test \"test/*.test.js\" \"test/*.test.mjs\" && node scripts/check-compat.mjs",
+    "check:self": "node scripts/dsh-plugin-check.mjs --root ."
   },
   "engines": {
     "node": ">=22",
