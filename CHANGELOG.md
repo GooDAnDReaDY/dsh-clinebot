@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.6.60] - 2026-12-25
+
+### Fixed
+- DSH 0.4.0-alpha.1 compatibility: `engines.dsh`, `dsh.compatibility.dsh` and all DSH peer ranges now accept the 0.4 alpha/beta/RC/stable line (`>=0.4.0-alpha.0 <0.5.0-0`); cordis and schemastery peer ranges accept DSH 0.4 peer versions. Verified against DSH 0.4.0-alpha.1 packages (GitHub #31).
+
+### Added
+- `scripts/check-compat.mjs`: semver matrix covers alpha/beta/RC/stable cores across 0.2.1–0.4.0 and checks cordis/schemastery peer versions per tested DSH environment.
+- `scripts/check-core-api.mjs`: verifies the runtime DSH exports (`LlmAdapter`, `LlmError`, `ReasoningEffortId`, `ToolCallId`, `credentialRef`, schemastery methods) and plugin core modules load against installed peer packages; wired into `npm test`.
+- CI compatibility matrix: installs actual DSH 0.2.1-rc.2, 0.2.2-rc.1, 0.2.3-alpha.2, 0.3.0-rc.1, 0.3.0-rc.4 and 0.4.0-alpha.1 core packages and runs the compat/API gates.
+
 ## [0.6.59] - 2026-12-24
 
 ### Added

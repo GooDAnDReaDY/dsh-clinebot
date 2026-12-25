@@ -123,7 +123,7 @@ graph LR
 
 ## 环境要求
 
-- **DSH** `>=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.2.3-0 || >=0.2.3-alpha.0 <0.2.4-0 || >=0.3.0-alpha.1 <0.4.0-0`（包含 `0.2.1`、`0.2.2`、`0.2.3` 系列与 `0.3.0` 内核）。
+- **DSH** `>=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.2.3-0 || >=0.2.3-alpha.0 <0.2.4-0 || >=0.3.0-alpha.1 <0.4.0-0 || >=0.4.0-alpha.0 <0.5.0-0`（包含 `0.2.1`、`0.2.2`、`0.2.3` 系列与 `0.3.0` 内核）。
 - **Node.js** 22+（DSH 0.2.3-alpha.2 本身需要 Node 24.22.3+）。
 - **ClinePass 订阅与 API Key**。ClineBot 直接注册到 `ctx.llm`，没有 transport 切换或 loopback 代理。
 
@@ -163,7 +163,7 @@ dsh plugin --profile web add @goodandready/dsh-clinebot
 
 ## ⚙️ 配置项参考 (DSH 设置与 Web UI)
 
-在 DeepSeek Harness 0.2.x 与 0.3.x（本插件支持 `>=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.2.3-0 || >=0.2.3-alpha.0 <0.2.4-0 || >=0.3.0-alpha.1 <0.4.0-0`）中，各项配置通过 Web UI 或 `PUT /dsh-clinebot/config` 原生管理，密钥安全存储于 DSH Credentials 凭据中心 (`~/.dsh/.credentials.yaml`)。
+在 DeepSeek Harness 0.2.x 与 0.3.x（本插件支持 `>=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.2.3-0 || >=0.2.3-alpha.0 <0.2.4-0 || >=0.3.0-alpha.1 <0.4.0-0 || >=0.4.0-alpha.0 <0.5.0-0`）中，各项配置通过 Web UI 或 `PUT /dsh-clinebot/config` 原生管理，密钥安全存储于 DSH Credentials 凭据中心 (`~/.dsh/.credentials.yaml`)。
 
 ```yaml
 dsh-clinebot:

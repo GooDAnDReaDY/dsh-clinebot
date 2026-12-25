@@ -4,7 +4,7 @@
 
 <h3>Native ClineBot / ClinePass Provider Companion for DeepSeek Harness</h3>
 
-<p><b>0.6.58</b> is a correctness and hardening release: serialized settings writes prevent lost updates and stop accounts from freezing <code>contextWindow</code>; empty plan responses no longer wipe the model catalog; streaming failover, tool-result images and multimodal budgets are fixed; the client no longer trips quota throttles or leaks polls; and the release tooling now actually enforces bundle drift, package budgets and mirror sanitization. DSH 0.2.1/0.2.2/0.2.3 and 0.3.0 lines remain supported.</p>
+<p><b>0.6.58</b> is a correctness and hardening release: serialized settings writes prevent lost updates and stop accounts from freezing <code>contextWindow</code>; empty plan responses no longer wipe the model catalog; streaming failover, tool-result images and multimodal budgets are fixed; the client no longer trips quota throttles or leaks polls; and the release tooling now actually enforces bundle drift, package budgets and mirror sanitization. DSH 0.2.1/0.2.2/0.2.3, 0.3.0 and 0.4.0-alpha.1 lines remain supported.</p>
 
 <p align="center">
   <a href="https://www.npmjs.com/package/@goodandready/dsh-clinebot"><img src="https://img.shields.io/npm/v/@goodandready/dsh-clinebot.svg?style=for-the-badge&color=6366f1&labelColor=1e1b4b" alt="npm version"></a>
@@ -148,7 +148,7 @@ graph LR
 
 ## Requirements
 
-- **DSH** `>=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.2.3-0 || >=0.2.3-alpha.0 <0.2.4-0 || >=0.3.0-alpha.1 <0.4.0-0` (the `0.2.1`, `0.2.2`, `0.2.3` and `0.3.0` cores).
+- **DSH** `>=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.2.3-0 || >=0.2.3-alpha.0 <0.2.4-0 || >=0.3.0-alpha.1 <0.4.0-0 || >=0.4.0-alpha.0 <0.5.0-0` (the `0.2.1`, `0.2.2`, `0.2.3`, `0.3.0` and `0.4.0-alpha.1` cores).
 - **Node.js** 22+ (DSH 0.2.3-alpha.2 itself requires Node 24.22.3+).
 - A **ClinePass subscription and API key**. ClineBot registers directly with `ctx.llm`; there is no transport switch or loopback proxy.
 
@@ -195,7 +195,7 @@ From any DSH chat session, type `/cline` to inspect quota, warning alerts, and s
 
 ## ⚙️ Configuration Reference (DSH Settings & Web UI)
 
-In DeepSeek Harness 0.2.x and 0.3.x (this plugin supports `>=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.2.3-0 || >=0.2.3-alpha.0 <0.2.4-0 || >=0.3.0-alpha.1 <0.4.0-0`), settings are managed natively via the DSH Web UI Settings card or `PUT /dsh-clinebot/config`, with API keys persisted securely in DSH Credentials storage (`~/.dsh/.credentials.yaml`).
+In DeepSeek Harness 0.2.x, 0.3.x and 0.4.x (this plugin supports `>=0.2.1-rc.2 <0.2.2-0 || >=0.2.2-rc.0 <0.2.3-0 || >=0.2.3-alpha.0 <0.2.4-0 || >=0.3.0-alpha.1 <0.4.0-0 || >=0.4.0-alpha.0 <0.5.0-0`), settings are managed natively via the DSH Web UI Settings card or `PUT /dsh-clinebot/config`, with API keys persisted securely in DSH Credentials storage (`~/.dsh/.credentials.yaml`).
 
 ```yaml
 dsh-clinebot:
